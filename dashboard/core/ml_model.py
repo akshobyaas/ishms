@@ -85,7 +85,7 @@ def _load_from_disk():
 
 def _save_to_disk(bundle):
     global _bundle_mtime
-    tmp = MODEL_PATH.with_suffix(".tmp")
+    tmp = MODEL_PATH.with_suffix(f".{os.getpid()}.tmp")   # one per process
     joblib.dump(bundle, tmp)
     os.replace(tmp, MODEL_PATH)          # atomic, so readers never see half a file
     _bundle_mtime = MODEL_PATH.stat().st_mtime
@@ -107,7 +107,8 @@ def ensure_model(history_df, total_rows=None):
         _load_from_disk()
         if len(history_df) < MIN_TRAIN_ROWS:
             return _bundle is not None
-        if _bundle is None or n - _bundle["n_trained"] >= RETRAIN_EVERY:
+        # n < n_trained means the database was reset: the saved model is stale.
+        if _bundle is None or n < _bundle["n_trained"] or n - _bundle["n_trained"] >= RETRAIN_EVERY:
             _bundle = {"model": fit(history_df), "n_trained": n}
             try:
                 _save_to_disk(_bundle)

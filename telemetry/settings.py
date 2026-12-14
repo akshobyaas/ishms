@@ -56,9 +56,9 @@ DATABASES = {
     }
 }
 
-# Timestamps are stored in UTC; the API formats them in the machine's local time.
+# Timestamps are stored in UTC; the API formats them in the machine's local
+# time via dashboard.models.local_timestamp().
 USE_TZ = True
-TIME_ZONE = os.environ.get('TIME_ZONE', 'UTC')
 
 STATIC_URL = '/static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

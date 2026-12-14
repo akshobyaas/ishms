@@ -5,6 +5,7 @@ CMD  = [sys.executable, os.path.join(BASE, "manage.py")]
 
 parser = argparse.ArgumentParser(description="Start ISHMS")
 parser.add_argument("--interval", type=float, default=2.0)
+parser.add_argument("--port", type=int, default=8000)
 args = parser.parse_args()
 
 procs = []
@@ -37,13 +38,14 @@ if subprocess.run(CMD + ["migrate", "--noinput", "-v", "0"], cwd=BASE).returncod
     sys.exit("Database migration failed.")
 
 collector = start(CMD + ["collect_telemetry", f"--interval={args.interval}"])
-print(f"Collector → PID {collector.pid}")
+print(f"Collector -> PID {collector.pid}")
 
-server = start(CMD + ["runserver", "--noreload"])
-print(f"Server    → PID {server.pid}")
+ADDR = f"127.0.0.1:{args.port}"
+server = start(CMD + ["runserver", ADDR, "--noreload"])
+print(f"Server    -> PID {server.pid}")
 
 print("-"*40)
-print("Dashboard → http://127.0.0.1:8000")
+print(f"Dashboard -> http://{ADDR}")
 print("Ctrl+C to stop\n" + "-"*40)
 
 while True:

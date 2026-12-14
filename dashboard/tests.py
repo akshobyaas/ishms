@@ -234,14 +234,22 @@ class ApiTests(TempModelPathMixin, TestCase):
 
 class HelperTests(TestCase):
     def test_local_timestamp_converts_utc_to_local_time(self):
-        from datetime import datetime, timezone
+        from datetime import datetime, timedelta, timezone
         from dashboard.models import local_timestamp
 
         utc = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
-        self.assertEqual(local_timestamp(utc), utc.astimezone().strftime('%Y-%m-%d %H:%M:%S'))
+        ist = timezone(timedelta(hours=5, minutes=30))
+        self.assertEqual(local_timestamp(utc, tz=ist), '2026-01-02 08:34:05')
 
     def test_sensor_value_handles_decimal_comma(self):
         from dashboard.core.data_collector import _sensor_value
 
         self.assertEqual(_sensor_value('45,5 °C', '°C'), 45.5)
         self.assertEqual(_sensor_value('12.25 W', 'W'), 12.25)
+        self.assertIsNone(_sensor_value('- °C', '°C'))
+
+    def test_api_latest_reports_reading_age(self):
+        TelemetryReading.objects.create(cpu=10, memory=50, temperature=45, power=90)
+        current = Client().get('/api/latest/').json()['current']
+        self.assertGreaterEqual(current['age_seconds'], 0)
+        self.assertLess(current['age_seconds'], 60)

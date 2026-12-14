@@ -6,6 +6,7 @@ from datetime import datetime
 from django.db.models import Avg, Max
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
@@ -72,6 +73,7 @@ def api_latest(request):
             'confidence':   round(latest.confidence, 2),
             'timestamp':    local_timestamp(latest.timestamp),
             'is_anomaly':   latest.is_anomaly(),
+            'age_seconds':  round((timezone.now() - latest.timestamp).total_seconds(), 1),
         }
 
     return JsonResponse(data)

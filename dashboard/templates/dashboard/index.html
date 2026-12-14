@@ -15,6 +15,7 @@
       --text:      #e6edf3; --muted:    #8b949e;
       --cpu-color: #58a6ff; --mem-color:#3fb950; --temp-color:#d29922; --pwr-color:#bc8cff;
       --radius:12px; --shadow:0 4px 24px rgba(0,0,0,.5);
+      --on-accent:#0d1117;   /* dark text on bright buttons: 7.5:1 contrast */
     }
     *{box-sizing:border-box;margin:0;padding:0;}
     body{background:var(--bg-base);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;display:flex;min-height:100vh;}
@@ -59,7 +60,7 @@
     .metric-card.power::before{background:var(--pwr-color);}
     .metric-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
     .metric-label i{font-size:12px;}
-    .src-tag{display:none;margin-left:auto;font-size:9px;padding:1px 6px;border-radius:8px;border:1px solid var(--muted);color:var(--muted);letter-spacing:.04em;}
+    .src-tag{display:none;margin-left:auto;font-size:10px;padding:1px 6px;border-radius:8px;border:1px solid var(--muted);color:var(--muted);letter-spacing:.04em;}
     .cpu-i{color:var(--cpu-color);} .mem-i{color:var(--mem-color);} .temp-i{color:var(--temp-color);} .power-i{color:var(--pwr-color);}
     .metric-value{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:8px;}
     .metric-unit{font-size:14px;font-weight:400;color:var(--muted);}
@@ -76,7 +77,7 @@
     .card-title i{color:var(--accent);}
     .time-pill{display:flex;gap:4px;}
     .time-pill button{background:var(--bg-base);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:3px 10px;border-radius:20px;cursor:pointer;transition:all .15s;}
-    .time-pill button.active,.time-pill button:hover{background:var(--accent);color:white;border-color:var(--accent);}
+    .time-pill button.active,.time-pill button:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
     .chart-wrap{position:relative;}
 
     /* BOTTOM PANELS */
@@ -119,15 +120,16 @@
     .form-group input{width:100%;background:var(--bg-base);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:14px;transition:border-color .15s;}
     .form-group input:focus{outline:none;border-color:var(--accent);}
     .btn{padding:9px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:8px;}
-    .btn-primary{background:var(--accent);color:white;}
+    .btn-primary{background:var(--accent);color:var(--on-accent);}
     .btn-primary:hover{background:#79b8ff;}
     .btn-secondary{background:var(--bg-base);border:1px solid var(--border);color:var(--text);}
     .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
-    .btn-success{background:var(--accent2);color:white;}
+    .btn-success{background:var(--accent2);color:var(--on-accent);}
     .btn-success:hover{background:#56d364;}
     #test-result{margin-top:12px;padding:12px 16px;border-radius:8px;font-size:13px;display:none;}
     .upload-zone{border:2px dashed var(--border);border-radius:8px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;color:var(--muted);}
-    .upload-zone:hover{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.04);}
+    .upload-zone{width:100%;background:none;font:inherit;}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.04);}
     .upload-zone i{font-size:28px;margin-bottom:8px;display:block;}
     .upload-zone p{font-size:13px;}
     #upload-result{margin-top:12px;font-size:13px;}
@@ -161,22 +163,56 @@
     .empty-state i{font-size:32px;margin-bottom:10px;display:block;}
     .section{display:none;}
     .section.active{display:block;}
+    .status-dot.offline{background:var(--danger);animation:none;}
+    #collector-state.offline{color:var(--danger);}
+    .status-stale{background:rgba(139,148,158,.15);color:var(--muted);border:1px solid rgba(139,148,158,.3);}
+    .metric-grid.stale .metric-value{opacity:.45;}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+
+    /* KEYBOARD FOCUS: visible on every control (WCAG 2.4.7) */
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+    .form-group input:focus-visible,.history-toolbar input:focus-visible,.history-toolbar select:focus-visible{outline:2px solid var(--accent);outline-offset:0;}
+
+    /* RESPONSIVE */
+    @media (max-width:1100px){
+      .metric-grid{grid-template-columns:repeat(2,1fr);}
+      .charts-grid,.bottom-grid{grid-template-columns:1fr;}
+    }
+    @media (max-width:760px){
+      body{flex-direction:column;}
+      .sidebar{position:static;width:100%;min-height:0;padding:12px 0;border-right:none;border-bottom:1px solid var(--border);}
+      .sidebar-logo{padding:0 16px 12px;}
+      .sidebar-nav{display:flex;gap:4px;overflow-x:auto;padding:12px;}
+      .nav-label,.live-badge{display:none;}
+      .nav-item{width:auto;white-space:nowrap;}
+      .sidebar-bottom{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;}
+      .interval-control{margin:0;gap:8px;}
+      .main{margin-left:0;}
+      .topbar{padding:12px 16px;flex-wrap:wrap;gap:8px;}
+      .topbar-right{flex-wrap:wrap;}
+      .content{padding:16px;}
+      .metric-grid,.form-grid{grid-template-columns:1fr;}
+      .anomaly-table{display:block;overflow-x:auto;}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none !important;transition:none !important;}
+    }
   </style>
 </head>
 <body>
 
 <!-- TOAST CONTAINER -->
-<div id="toast-container"></div>
+<div id="toast-container" role="status" aria-live="polite"></div>
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="sidebar-logo">
-    <div class="logo-icon">⚡</div>
+    <div class="logo-icon" aria-hidden="true">⚡</div>
     <div><h1>TelemetryOS</h1><span>Server Monitor</span></div>
   </div>
-  <nav class="sidebar-nav">
+  <nav class="sidebar-nav" aria-label="Sections">
     <div class="nav-label">Monitor</div>
-    <button class="nav-item active" onclick="showSection('overview',this)">
+    <button class="nav-item active" aria-current="page" onclick="showSection('overview',this)">
       <i class="fa-solid fa-gauge-high"></i> Overview
       <span class="live-badge">LIVE</span>
     </button>
@@ -196,7 +232,7 @@
   </nav>
   <div class="sidebar-bottom">
     <div class="interval-control">
-      <span>Refresh</span>
+      <label for="interval-select">Refresh</label>
       <select id="interval-select" onchange="changeInterval(this.value)">
         <option value="2000">2s</option>
         <option value="5000">5s</option>
@@ -204,7 +240,7 @@
       </select>
     </div>
     <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
-      <span class="status-dot"></span> Live collection active
+      <span class="status-dot" id="collector-dot" aria-hidden="true"></span> <span id="collector-state">Waiting for data…</span>
     </div>
   </div>
 </aside>
@@ -212,13 +248,13 @@
 <!-- MAIN -->
 <main class="main">
   <header class="topbar">
-    <h2 id="section-title">📊 Overview</h2>
+    <h2 id="section-title">Overview</h2>
     <div class="topbar-right">
       <span id="last-updated" style="font-size:12px;">—</span>
       <a href="/api/export/" class="btn btn-success" style="padding:6px 14px;font-size:12px;text-decoration:none;">
         <i class="fa-solid fa-download"></i> Export CSV
       </a>
-      <span id="status-banner" class="status-normal">● Normal</span>
+      <span id="status-banner" class="status-stale" role="status" aria-live="polite">Waiting for data</span>
     </div>
   </header>
 
@@ -226,26 +262,26 @@
 
     <!-- OVERVIEW -->
     <div class="section active" id="section-overview">
-      <div class="metric-grid">
+      <div class="metric-grid" id="metric-grid">
         <div class="metric-card cpu">
           <div class="metric-label"><i class="fa-solid fa-microchip cpu-i"></i> CPU Usage</div>
           <div class="metric-value"><span id="val-cpu">—</span><span class="metric-unit"> %</span></div>
-          <div class="metric-bar"><div class="metric-bar-fill" id="bar-cpu" style="width:0%"></div></div>
+          <div class="metric-bar" aria-hidden="true"><div class="metric-bar-fill" id="bar-cpu" style="width:0%"></div></div>
         </div>
         <div class="metric-card memory">
           <div class="metric-label"><i class="fa-solid fa-memory mem-i"></i> Memory</div>
           <div class="metric-value"><span id="val-mem">—</span><span class="metric-unit"> %</span></div>
-          <div class="metric-bar"><div class="metric-bar-fill" id="bar-mem" style="width:0%"></div></div>
+          <div class="metric-bar" aria-hidden="true"><div class="metric-bar-fill" id="bar-mem" style="width:0%"></div></div>
         </div>
         <div class="metric-card temp">
           <div class="metric-label"><i class="fa-solid fa-temperature-half temp-i"></i> Temperature<span class="src-tag" id="src-temp" title="LibreHardwareMonitor not detected — estimated from CPU load">SIMULATED</span></div>
           <div class="metric-value"><span id="val-temp">—</span><span class="metric-unit"> °C</span></div>
-          <div class="metric-bar"><div class="metric-bar-fill" id="bar-temp" style="width:0%"></div></div>
+          <div class="metric-bar" aria-hidden="true"><div class="metric-bar-fill" id="bar-temp" style="width:0%"></div></div>
         </div>
         <div class="metric-card power">
           <div class="metric-label"><i class="fa-solid fa-bolt power-i"></i> Power Draw<span class="src-tag" id="src-pwr" title="LibreHardwareMonitor not detected — estimated from CPU load">SIMULATED</span></div>
           <div class="metric-value"><span id="val-pwr">—</span><span class="metric-unit"> W</span></div>
-          <div class="metric-bar"><div class="metric-bar-fill" id="bar-pwr" style="width:0%"></div></div>
+          <div class="metric-bar" aria-hidden="true"><div class="metric-bar-fill" id="bar-pwr" style="width:0%"></div></div>
         </div>
       </div>
 
@@ -254,18 +290,19 @@
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-chart-line"></i> Live Performance</div>
             <div class="time-pill">
-              <button class="active" onclick="setLimit(10,this)">10</button>
-              <button onclick="setLimit(30,this)">30</button>
-              <button onclick="setLimit(100,this)">100</button>
+              <span class="sr-only">Readings shown:</span>
+              <button onclick="setLimit(10,this)" aria-pressed="false">10</button>
+              <button class="active" onclick="setLimit(30,this)" aria-pressed="true">30</button>
+              <button onclick="setLimit(100,this)" aria-pressed="false">100</button>
             </div>
           </div>
-          <div class="chart-wrap" style="height:280px"><canvas id="mainChart"></canvas></div>
+          <div class="chart-wrap" style="height:280px"><canvas id="mainChart" role="img" aria-label="Line chart of CPU, memory, temperature and power over recent readings"></canvas></div>
         </div>
         <div class="card">
           <div class="card-header">
             <div class="card-title"><i class="fa-solid fa-circle-dot"></i> CPU vs Memory</div>
           </div>
-          <div class="chart-wrap" style="height:280px"><canvas id="scatterChart"></canvas></div>
+          <div class="chart-wrap" style="height:280px"><canvas id="scatterChart" role="img" aria-label="Scatter chart of CPU against memory usage"></canvas></div>
         </div>
       </div>
 
@@ -273,7 +310,7 @@
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fa-solid fa-brain"></i> Diagnosis</div></div>
           <div class="diagnosis-item">
-            <div class="diag-icon blue"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="diag-icon blue" id="diag-status-icon"><i class="fa-solid fa-circle-check"></i></div>
             <div><div class="diag-label">Status</div><div class="diag-value" id="diag-status">—</div></div>
           </div>
           <div class="diagnosis-item">
@@ -286,7 +323,7 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-bar"></i> Session Stats</div></div>
+          <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-bar"></i> All-time Stats</div></div>
           <div class="diagnosis-item">
             <div class="diag-icon blue"><i class="fa-solid fa-database"></i></div>
             <div><div class="diag-label">Total Readings</div><div class="diag-value" id="stat-total">—</div></div>
@@ -328,8 +365,8 @@
           </a>
         </div>
         <div class="history-toolbar">
-          <input type="text" id="hist-search" placeholder="Search by cause…" oninput="debounceHistory()">
-          <select id="hist-status" onchange="loadHistory(1)">
+          <input type="search" id="hist-search" placeholder="Search by cause…" aria-label="Search by cause" oninput="debounceHistory()">
+          <select id="hist-status" aria-label="Filter by status" onchange="loadHistory(1)">
             <option value="all">All statuses</option>
             <option value="Normal">Normal</option>
             <option value="Suspicious">Suspicious</option>
@@ -347,9 +384,9 @@
           <div class="empty-state"><i class="fa-solid fa-database"></i>Loading history…</div>
         </div>
         <div class="pagination" id="history-pagination" style="display:none">
-          <button id="hist-prev" onclick="histPage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <button id="hist-prev" aria-label="Previous page" onclick="histPage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
           <span id="hist-page-info">—</span>
-          <button id="hist-next" onclick="histPage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          <button id="hist-next" aria-label="Next page" onclick="histPage(1)"><i class="fa-solid fa-chevron-right"></i></button>
           <span style="margin-left:auto" id="hist-total-info"></span>
         </div>
       </div>
@@ -360,14 +397,16 @@
       <div class="card" style="max-width:600px">
         <div class="card-header"><div class="card-title"><i class="fa-solid fa-flask"></i> Manual Analysis Test</div></div>
         <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Enter server metrics manually to test the anomaly detection engine.</p>
-        <div class="form-grid">
-          <div class="form-group"><label>CPU (%)</label><input type="number" id="m-cpu" placeholder="0–100" min="0" max="100"></div>
-          <div class="form-group"><label>Memory (%)</label><input type="number" id="m-mem" placeholder="0–100" min="0" max="100"></div>
-          <div class="form-group"><label>Temperature (°C)</label><input type="number" id="m-temp" placeholder="20–120" min="20" max="120"></div>
-          <div class="form-group"><label>Power (W)</label><input type="number" id="m-pwr" placeholder="10–800" min="10" max="800"></div>
-        </div>
-        <button class="btn btn-primary" onclick="runManualTest()"><i class="fa-solid fa-play"></i> Run Test</button>
-        <div id="test-result"></div>
+        <form onsubmit="event.preventDefault(); runManualTest();">
+          <div class="form-grid">
+            <div class="form-group"><label for="m-cpu">CPU (%)</label><input type="number" id="m-cpu" placeholder="0–100" min="0" max="100" step="any" required></div>
+            <div class="form-group"><label for="m-mem">Memory (%)</label><input type="number" id="m-mem" placeholder="0–100" min="0" max="100" step="any" required></div>
+            <div class="form-group"><label for="m-temp">Temperature (°C)</label><input type="number" id="m-temp" placeholder="20–120" min="20" max="120" step="any" required></div>
+            <div class="form-group"><label for="m-pwr">Power (W)</label><input type="number" id="m-pwr" placeholder="10–800" min="10" max="800" step="any" required></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-play" aria-hidden="true"></i> Run Test</button>
+        </form>
+        <div id="test-result" role="status" aria-live="polite"></div>
       </div>
     </div>
 
@@ -376,13 +415,13 @@
       <div class="card" style="max-width:600px">
         <div class="card-header"><div class="card-title"><i class="fa-solid fa-file-csv"></i> CSV Analysis</div></div>
         <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Upload a telemetry CSV for offline anomaly analysis.</p>
-        <div class="upload-zone" onclick="document.getElementById('csv-input').click()">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
-          <p>Click to upload CSV file</p>
+        <button type="button" class="upload-zone" id="upload-zone" onclick="document.getElementById('csv-input').click()">
+          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          <p>Click or drop a CSV file here</p>
           <p style="font-size:11px;margin-top:4px;">Columns: time, cpu, memory, temperature, power</p>
-        </div>
+        </button>
         <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="uploadCSV(this)">
-        <div id="upload-result"></div>
+        <div id="upload-result" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -400,8 +439,9 @@ function getCookie(name) {
   return m ? decodeURIComponent(m[2]) : '';
 }
 // Escape server-provided text before putting it into innerHTML.
+const ESC_MAP = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 function esc(v) {
-  return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  return String(v ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]);
 }
 const CSRF_HEADERS = () => ({'X-CSRFToken': getCookie('csrftoken')});
 let histDebounceTimer = null;
@@ -423,7 +463,7 @@ function showToast(type, title, msg, duration=5000) {
       <div class="toast-title">${esc(title)}</div>
       <div class="toast-msg">${esc(msg)}</div>
     </div>
-    <button class="toast-close" onclick="removeToast(this.parentElement)">✕</button>
+    <button class="toast-close" aria-label="Dismiss notification" onclick="removeToast(this.parentElement)">✕</button>
     <div class="toast-progress"><div class="toast-progress-bar" style="width:100%;transition-duration:${duration}ms"></div></div>
   `;
   container.appendChild(toast);
@@ -461,7 +501,7 @@ function initCharts() {
       plugins:{legend:{labels:{color:'#8b949e', boxWidth:24, font:{size:12}}}},
       scales:{
         x: {ticks:{color:'#8b949e', maxTicksLimit:8, font:{size:11}}, grid:{color:'#21262d'}},
-        y: {ticks:{color:'#8b949e', font:{size:11}}, grid:{color:'#21262d'}, title:{display:true, text:'CPU / Mem (%)', color:'#8b949e'}},
+        y: {min:0, max:100, ticks:{color:'#8b949e', font:{size:11}}, grid:{color:'#21262d'}, title:{display:true, text:'CPU / Mem (%)', color:'#8b949e'}},
         y2:{position:'right', ticks:{color:'#8b949e', font:{size:11}}, grid:{drawOnChartArea:false}, title:{display:true, text:'Temp / Power', color:'#8b949e'}},
       }
     }
@@ -487,7 +527,7 @@ async function fetchLatest() {
   try {
     const r = await fetch(`/api/latest/?limit=${limit}`);
     const d = await r.json();
-    if (!d.labels || !d.labels.length) return;
+    if (!d.labels || !d.labels.length) { setCollectorState(null); return; }
 
     mainChart.data.labels = d.labels;
     mainChart.data.datasets[0].data = d.cpu;
@@ -502,6 +542,7 @@ async function fetchLatest() {
 
     if (!d.current) return;
     const c = d.current;
+    const stale = setCollectorState(c.age_seconds);
 
     document.getElementById('val-cpu').textContent  = c.cpu;
     document.getElementById('val-mem').textContent  = c.memory;
@@ -516,7 +557,10 @@ async function fetchLatest() {
 
     // Status banner
     const banner = document.getElementById('status-banner');
-    if (ANOMALY_STATUSES.has(c.status)) {
+    if (stale) {
+      banner.className = 'status-stale';
+      banner.textContent = 'No live data';
+    } else if (ANOMALY_STATUSES.has(c.status)) {
       banner.className = 'status-danger';
       banner.textContent = '🚨 ' + c.status;
     } else if (c.status === 'Suspicious') {
@@ -529,11 +573,15 @@ async function fetchLatest() {
 
     document.getElementById('diag-status').textContent     = c.status;
     document.getElementById('diag-cause').textContent      = c.cause || 'None';
-    document.getElementById('diag-confidence').textContent = c.confidence || '0.00';
+    document.getElementById('diag-confidence').textContent = Math.round((c.confidence || 0) * 100) + '%';
+    const kind = ANOMALY_STATUSES.has(c.status) ? 'red' : c.status === 'Suspicious' ? 'orange' : 'green';
+    const icon = document.getElementById('diag-status-icon');
+    icon.className = 'diag-icon ' + kind;
+    icon.innerHTML = `<i class="fa-solid ${kind === 'green' ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i>`;
     document.getElementById('last-updated').textContent    = 'Updated ' + c.timestamp;
 
     // Toast on status change
-    if (lastStatus !== null && lastStatus !== c.status) {
+    if (!stale && lastStatus !== null && lastStatus !== c.status) {
       if (ANOMALY_STATUSES.has(c.status)) {
         showToast('danger', '🚨 Anomaly Detected', `${c.status} — Cause: ${c.cause || 'Unknown'}`, 8000);
       } else if (c.status === 'Suspicious' && !ANOMALY_STATUSES.has(lastStatus)) {
@@ -545,6 +593,26 @@ async function fetchLatest() {
     lastStatus = c.status;
 
   } catch(e) { console.warn('Fetch error:', e); }
+}
+
+// A reading older than a few refresh cycles means the collector has stopped.
+const STALE_AFTER_S = 15;
+function setCollectorState(ageSeconds) {
+  const dot = document.getElementById('collector-dot');
+  const label = document.getElementById('collector-state');
+  const stale = ageSeconds == null || ageSeconds > STALE_AFTER_S;
+  dot.classList.toggle('offline', stale);
+  label.classList.toggle('offline', stale);
+  label.textContent = ageSeconds == null ? 'No readings yet — is the collector running?'
+    : stale ? `Collector offline — last reading ${formatAge(ageSeconds)} ago`
+    : 'Live collection active';
+  document.getElementById('metric-grid').classList.toggle('stale', stale);
+  return stale;
+}
+function formatAge(s) {
+  if (s < 90) return Math.round(s) + 's';
+  if (s < 5400) return Math.round(s / 60) + ' min';
+  return Math.round(s / 3600) + ' h';
 }
 
 async function fetchStats() {
@@ -587,9 +655,8 @@ async function loadAnomalies() {
 
 // ── HISTORY ──────────────────────────────────────────
 function statusBadge(status) {
-  if (ANOMALY_STATUSES.has(status)) return `<span class="badge badge-danger">${esc(status)}</span>`;
-  if (status === 'Suspicious') return `<span class="badge badge-warn">${esc(status)}</span>`;
-  return `<span class="badge badge-normal">${esc(status)}</span>`;
+  const kind = ANOMALY_STATUSES.has(status) ? 'danger' : status === 'Suspicious' ? 'warn' : 'normal';
+  return `<span class="badge badge-${kind}">${esc(status)}</span>`;
 }
 
 async function loadHistory(page=1) {
@@ -662,22 +729,23 @@ function changeInterval(val) { refreshInterval = parseInt(val); startPolling(); 
 
 function setLimit(n, btn) {
   limit = n;
-  document.querySelectorAll('.time-pill button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.time-pill button').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   fetchLatest();
 }
 
 // ── ROUTING ──────────────────────────────────────────
 const sectionTitles = {
-  overview:'📊 Overview', anomalies:'🚨 Anomaly Events',
-  history:'📋 Reading History', 'manual-test':'🧪 Manual Test', 'csv-upload':'📂 CSV Upload',
+  overview:'Overview', anomalies:'Anomaly Events',
+  history:'Reading History', 'manual-test':'Manual Test', 'csv-upload':'CSV Upload',
 };
 
 function showSection(name, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('section-' + name).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
   document.getElementById('section-title').textContent = sectionTitles[name] || name;
   if (name === 'anomalies') loadAnomalies();
   if (name === 'history')   loadHistory(1);
@@ -713,6 +781,11 @@ async function runManualTest() {
 
 async function uploadCSV(input) {
   const file=input.files[0]; if (!file) return;
+  input.value = '';   // allow re-uploading the same file
+  await analyzeFile(file);
+}
+
+async function analyzeFile(file) {
   const res=document.getElementById('upload-result');
   showResult(res,'info','<i class="fa-solid fa-spinner fa-spin"></i> Analyzing CSV…');
   const form=new FormData(); form.append('file',file);
@@ -739,6 +812,18 @@ function showResult(el,type,html) {
   el.style.border='1px solid '+c.border;el.style.color=c.color;
   el.style.borderRadius='8px';el.innerHTML=html;
 }
+
+// Drag-and-drop onto the upload zone
+(() => {
+  const zone = document.getElementById('upload-zone');
+  ['dragenter','dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove('dragover')));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file) analyzeFile(file);
+  });
+})();
 
 // ── INIT ─────────────────────────────────────────────
 initCharts();
