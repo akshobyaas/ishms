@@ -1,4 +1,20 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from dashboard.models import TelemetryReading, local_timestamp
+
+
+def prune_old_readings(retention_days):
+    """
+    Delete readings older than `retention_days` days. Returns how many were deleted.
+    A value of 0 or less keeps everything.
+    """
+    if retention_days <= 0:
+        return 0
+    cutoff = timezone.now() - timedelta(days=retention_days)
+    deleted, _ = TelemetryReading.objects.filter(timestamp__lt=cutoff).delete()
+    return deleted
 
 
 def get_history(status_filter="all", search="", page=1, page_size=50):

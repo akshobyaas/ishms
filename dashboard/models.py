@@ -25,7 +25,7 @@ class TelemetryReading(models.Model):
         ('Power Spike Detected',     'Power Spike Detected'),
     ]
 
-    timestamp    = models.DateTimeField(auto_now_add=True)
+    timestamp    = models.DateTimeField(auto_now_add=True, db_index=True)
     cpu          = models.FloatField()
     memory       = models.FloatField()
     temperature  = models.FloatField()

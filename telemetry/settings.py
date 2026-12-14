@@ -60,5 +60,8 @@ DATABASES = {
 # time via dashboard.models.local_timestamp().
 USE_TZ = True
 
+# Readings older than this many days are deleted by the collector. 0 keeps everything.
+ISHMS_RETENTION_DAYS = int(os.environ.get('ISHMS_RETENTION_DAYS', '30'))
+
 STATIC_URL = '/static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

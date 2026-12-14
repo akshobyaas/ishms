@@ -253,3 +253,30 @@ class HelperTests(TestCase):
         current = Client().get('/api/latest/').json()['current']
         self.assertGreaterEqual(current['age_seconds'], 0)
         self.assertLess(current['age_seconds'], 60)
+
+
+class RetentionTests(TestCase):
+    def _reading_aged(self, days):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        r = TelemetryReading.objects.create(cpu=10, memory=50, temperature=45, power=90)
+        # auto_now_add ignores values passed to create(), so backdate with update().
+        TelemetryReading.objects.filter(pk=r.pk).update(timestamp=timezone.now() - timedelta(days=days))
+        return r.pk
+
+    def test_prune_deletes_only_readings_older_than_retention(self):
+        from dashboard.services.monitoring_service import prune_old_readings
+
+        old = self._reading_aged(31)
+        recent = self._reading_aged(29)
+        self.assertEqual(prune_old_readings(30), 1)
+        self.assertFalse(TelemetryReading.objects.filter(pk=old).exists())
+        self.assertTrue(TelemetryReading.objects.filter(pk=recent).exists())
+
+    def test_zero_retention_keeps_everything(self):
+        from dashboard.services.monitoring_service import prune_old_readings
+
+        self._reading_aged(400)
+        self.assertEqual(prune_old_readings(0), 0)
+        self.assertEqual(TelemetryReading.objects.count(), 1)

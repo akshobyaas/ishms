@@ -43,6 +43,7 @@ A real-time system telemetry and anomaly detection platform built with Django. I
 - **Responsive** — adapts to laptops, tablets and phones
 - **Accessible** — built to WCAG 2.1 AA: readable contrast, full keyboard use with visible focus, labelled controls, screen-reader announcements, and reduced motion when the OS asks for it
 - **Resilient collector** — a failed reading is logged and skipped instead of stopping monitoring
+- **Automatic cleanup** — readings older than 30 days (configurable) are deleted, so the database stays a steady size
 - **REST API** — all data accessible via clean JSON endpoints
 
 ---
@@ -195,6 +196,15 @@ Detection combines an unsupervised ML model with rule-based diagnosis:
 
 Before the model is trained, the rules run on their own.
 
+### Data Retention
+At one reading every 2 seconds the collector stores about 43,000 readings a day. To stop the database growing forever, the collector deletes readings older than `ISHMS_RETENTION_DAYS` (30 by default, about 1.3 million readings) when it starts and once an hour after that. SQLite reuses the freed space, so the file settles at a steady size instead of growing.
+
+```bash
+# Keep a week of readings
+ISHMS_RETENTION_DAYS=7 python run.py          # Mac / Linux
+$env:ISHMS_RETENTION_DAYS=7; python run.py    # Windows PowerShell
+```
+
 ### Root Cause Analysis
 Each diagnosis includes the cause, a short explanation (for example "Memory rose 12.4 points over the last 30 readings") and a confidence score.
 
@@ -213,6 +223,7 @@ By default, temperature and power are **estimated from CPU load**, and the dashb
 | `DJANGO_SECRET_KEY` | dev key | Set a strong random key before deploying |
 | `DEBUG` | `true` | Set to `false` in production |
 | `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated list of allowed hosts |
+| `ISHMS_RETENTION_DAYS` | `30` | Days of readings to keep; older ones are deleted at collector start-up and hourly. `0` keeps everything |
 | `ISHMS_MODEL_PATH` | `ishms_model.joblib` in the project folder | Where the trained model is saved |
 
 ---
