@@ -8,6 +8,11 @@ import requests
 psutil.cpu_percent(interval=None)
 
 
+def _sensor_value(value, unit):
+    """Parse a LibreHardwareMonitor value like '45.0 °C' or '45,0 °C'."""
+    return float(value.replace(unit, "").strip().replace(",", "."))
+
+
 def get_real_temp_power():
     """Try to read real CPU temperature and power from LibreHardwareMonitor."""
     try:
@@ -22,10 +27,10 @@ def get_real_temp_power():
             if isinstance(node, dict):
                 text = node.get("Text", "")
                 value = node.get("Value", "")
-                if "CPU Package" in text and "°C" in value:
-                    temperature = float(value.replace(" °C", ""))
-                if "CPU Package" in text and "W" in value:
-                    power = float(value.replace(" W", ""))
+                if "CPU Package" in text and temperature is None and value.endswith("°C"):
+                    temperature = _sensor_value(value, "°C")
+                if "CPU Package" in text and power is None and value.endswith(" W"):
+                    power = _sensor_value(value, "W")
                 for child in node.get("Children", []):
                     extract(child)
 

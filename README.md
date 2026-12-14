@@ -46,7 +46,7 @@ A real-time system telemetry and anomaly detection platform built with Django. I
 
 | Layer | Technology |
 |---|---|
-| Backend | Django 4.2 |
+| Backend | Django 5.2 |
 | Database | SQLite |
 | ML Model | scikit-learn (IsolationForest) |
 | Data Processing | pandas |
@@ -117,10 +117,7 @@ source venv/bin/activate
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Set up the database
-python manage.py migrate
-
-# 5. Start the application
+# 4. Start the application (applies database migrations automatically)
 python run.py
 ```
 

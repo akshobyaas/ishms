@@ -32,6 +32,10 @@ signal.signal(signal.SIGTERM, shutdown)
 
 print("Starting ISHMS...\n" + "-"*40)
 
+# Create / update the database before anything touches it.
+if subprocess.run(CMD + ["migrate", "--noinput", "-v", "0"], cwd=BASE).returncode != 0:
+    sys.exit("Database migration failed.")
+
 collector = start(CMD + ["collect_telemetry", f"--interval={args.interval}"])
 print(f"Collector → PID {collector.pid}")
 

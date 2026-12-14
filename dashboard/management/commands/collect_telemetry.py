@@ -54,8 +54,8 @@ class Command(BaseCommand):
                 style = self.style.ERROR if is_bad else self.style.SUCCESS
                 self.stdout.write(
                     f"CPU={data['cpu']:.1f}%  MEM={data['memory']:.1f}%  "
-                    f"TEMP={data['temperature']:.1f}°C  PWR={data['power']:.1f}W  "
-                    f"→ {style(result['status'])}"
+                    f"TEMP={data['temperature']:.1f}C  PWR={data['power']:.1f}W  "
+                    f"-> {style(result['status'])}"
                 )
 
                 time.sleep(interval)

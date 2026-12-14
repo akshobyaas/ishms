@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from dashboard.models import ANOMALY_STATUSES, TelemetryReading
+from dashboard.models import ANOMALY_STATUSES, TelemetryReading, local_timestamp
 from dashboard.services.analysis_service import run_manual_test
 from dashboard.services.monitoring_service import get_history
 
@@ -49,7 +49,7 @@ def api_latest(request):
     ))
 
     data = {
-        'labels':          [r.timestamp.strftime('%H:%M:%S') for r in readings],
+        'labels':          [local_timestamp(r.timestamp, '%H:%M:%S') for r in readings],
         'cpu':             [r.cpu for r in readings],
         'memory':          [r.memory for r in readings],
         'temperature':     [r.temperature for r in readings],
@@ -70,7 +70,7 @@ def api_latest(request):
             'status':       latest.status,
             'cause':        latest.cause or 'None',
             'confidence':   round(latest.confidence, 2),
-            'timestamp':    latest.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            'timestamp':    local_timestamp(latest.timestamp),
             'is_anomaly':   latest.is_anomaly(),
         }
 
@@ -84,7 +84,7 @@ def api_anomalies(request):
     ).order_by('-timestamp', '-id')[:20]
 
     return JsonResponse({'anomalies': [{
-        'timestamp':   r.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+        'timestamp':   local_timestamp(r.timestamp),
         'cpu':         r.cpu,
         'memory':      r.memory,
         'temperature': r.temperature,
@@ -138,7 +138,7 @@ def api_export_csv(request):
     # Oldest first, so the export can be re-uploaded for offline analysis.
     for r in TelemetryReading.objects.order_by('timestamp', 'id').iterator():
         writer.writerow([
-            r.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            local_timestamp(r.timestamp),
             r.cpu, r.memory, r.temperature, r.power,
             r.temp_source, r.power_source, r.status, r.cause, r.confidence,
         ])

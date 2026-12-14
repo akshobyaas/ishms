@@ -9,6 +9,11 @@ ANOMALY_STATUSES = frozenset({
 })
 
 
+def local_timestamp(dt, fmt='%Y-%m-%d %H:%M:%S'):
+    """Format a stored (UTC, timezone-aware) timestamp in this machine's local time."""
+    return dt.astimezone().strftime(fmt)
+
+
 class TelemetryReading(models.Model):
     STATUS_CHOICES = [
         ('Normal',                   'Normal'),
@@ -35,7 +40,7 @@ class TelemetryReading(models.Model):
         ordering = ['-timestamp']
 
     def __str__(self):
-        return f"[{self.timestamp:%Y-%m-%d %H:%M:%S}] CPU={self.cpu:.1f}% | {self.status}"
+        return f"[{local_timestamp(self.timestamp)}] CPU={self.cpu:.1f}% | {self.status}"
 
     def is_anomaly(self):
         return self.status in ANOMALY_STATUSES

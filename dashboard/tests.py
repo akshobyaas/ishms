@@ -230,3 +230,18 @@ class ApiTests(TempModelPathMixin, TestCase):
         body = r.json()
         self.assertIn("cause", body["root_cause"])    # frontend reads d.root_cause.cause
         self.assertIn("summary", body)
+
+
+class HelperTests(TestCase):
+    def test_local_timestamp_converts_utc_to_local_time(self):
+        from datetime import datetime, timezone
+        from dashboard.models import local_timestamp
+
+        utc = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+        self.assertEqual(local_timestamp(utc), utc.astimezone().strftime('%Y-%m-%d %H:%M:%S'))
+
+    def test_sensor_value_handles_decimal_comma(self):
+        from dashboard.core.data_collector import _sensor_value
+
+        self.assertEqual(_sensor_value('45,5 °C', '°C'), 45.5)
+        self.assertEqual(_sensor_value('12.25 W', 'W'), 12.25)

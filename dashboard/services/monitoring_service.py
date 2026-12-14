@@ -1,4 +1,4 @@
-from dashboard.models import TelemetryReading
+from dashboard.models import TelemetryReading, local_timestamp
 
 
 def get_history(status_filter="all", search="", page=1, page_size=50):
@@ -24,7 +24,7 @@ def get_history(status_filter="all", search="", page=1, page_size=50):
     return {
         "records": [
             {
-                "timestamp":   r.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+                "timestamp":   local_timestamp(r.timestamp),
                 "cpu":         r.cpu,
                 "memory":      r.memory,
                 "temperature": r.temperature,
