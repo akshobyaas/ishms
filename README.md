@@ -6,20 +6,26 @@ A real-time system telemetry and anomaly detection platform built with Django. I
 
 ## Screenshots
 
-### Dashboard — Normal State
+All screenshots are from a live run on real hardware data. The suspicious and anomaly states were produced by putting real load on the CPU.
+
+### Dashboard — Normal
 ![Dashboard Normal](screenshots/dashboard_normal.png)
 
-### Dashboard — Anomaly Detected
-![Dashboard Anomaly](screenshots/dashboard_anomaly.png)
-
-### Dashboard — Suspicious State
+### Dashboard — Suspicious (rising CPU trend)
 ![Dashboard Suspicious](screenshots/dashboard_suspicious.png)
 
-### Live Metrics Panel
+### Dashboard — Anomalies Detected
+Repeated CPU swings flagged as **CPU Instability Detected**; each anomaly is marked with a red ✕ on the live trace.
+![Dashboard Anomaly](screenshots/dashboard_anomaly.png)
+
+### Live Readings Panel
 ![Metrics Panel](screenshots/metrics_panel.png)
 
 ### Anomaly Events
 ![Anomaly Events](screenshots/anomaly_events.png)
+
+### Reading History
+![Reading History](screenshots/history.png)
 
 ### Manual Test
 ![Manual Test](screenshots/manual_test.png)
